@@ -373,6 +373,10 @@ body.inGame5{overflow:hidden;overscroll-behavior:none;background:#162e29}
  .inGame5 .prize5 .primary{font-size:14px;min-height:34px;padding:6px}
 }
 
+.line3 button.lastBloom5:not(.win) {outline:clamp(2px,.56cqw,4px) solid #ce642b;outline-offset:clamp(-6px,-.9cqw,-3px);background:#fff0af}
+.line3 .lastBloom5 svg{animation:bloom5 .23s ease-out}
+@keyframes bloom5{from{transform:scale(.64) rotate(-14deg)}65%{transform:scale(1.06) rotate(3deg)}to{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.line3 .lastBloom5 svg{animation:none}}
 </style></head>
 <body><div class="wrap"><header><a class="logo" href="#home" aria-label="咔咔游园会首页"><svg width="42" height="42" viewBox="0 0 60 60" aria-hidden="true"><g fill="#ffcf43" stroke="currentColor" stroke-width="3.5"><path d="M30 12C43 -7 55 12 48 21C66 25 57 45 46 42C49 58 31 62 26 48C12 62 2 46 12 36C-5 32 3 11 18 17C15 2 28 1 30 12Z"/><path d="M23 23v5m12-5v5M21 34Q29 43 38 33" stroke-linecap="round" fill="none"/></g></svg><span>咔咔游园会<small>KAKAXUAN CLUB</small></span></a><nav id="nav" aria-label="游园导航"></nav></header>
 <main id="app" tabindex="-1"></main>
@@ -595,7 +599,7 @@ function challenge5(id,level,stage){
   case 'garden':return '达标的同时，不碰蜜蜂和蓝花。';
   case 'mine':return '独立排查所有安全格，不用提示。';
   case 'memory':return '在 '+Math.ceil(x*y*.79)+' 次翻牌内配齐全部点心。';
-  case 'line':return '双方合计落子不超过 '+(y*2+3)+' 手时获胜。';
+  case 'line':return '双方合计落子不超过 '+bloomPar5[level]+' 手时获胜。';
   case 'cafe':return '满足所有经营目标，结余至少 '+Math.ceil(x*1.16)+' 金。';
   case 'lake':return '只抛 '+x+' 竿，竿竿都钓到鱼。';
   case 'glow':return '不用提示，在 '+glowPar5(glowPuzzle(chapter5(level),dayCode()))+' 步内点亮全部线路。';
@@ -1015,9 +1019,9 @@ levels5('duel',[
 ]);
 catalog.duel[1]='双人分别按 A 和 L，或面对面点各自的半屏。单人时你控制红方。只认金色五角星，提前按会给对手送一分。';
 game('duel',({arena,points,clock,hint,controls,action,finish,key,on,extra,stage,locked})=>{
- let state,scores,timer,lit,solo=false,pending=null;const [goal,fake,ms]=stage.data;const names=['蓝方','红方'];arena.innerHTML='<button class="paddle blue" id="blue">蓝方 · A</button><button class="paddle red" id="red">红方 · L</button><div class="signal"></div>';let sign=$('.signal');
+ let state,scores,timer,lit,solo=get('duelBot5')==='1';const [goal,fake,ms]=stage.data;const names=['蓝方','红方'];arena.innerHTML='<button class="paddle blue" id="blue">蓝方 · A</button><button class="paddle red" id="red">红方 · L</button><div class="signal"></div>';let sign=$('.signal');
  function update(){points.textContent='蓝方 '+scores[0]+' ∶ '+scores[1]+' 红方';clock.textContent=goal===3?'三分制':'五分制'}
- function reset(){clearTimeout(timer);scores=[0,0];controls('开始对决',start);update();state='ready';sign.textContent='VS';sign.className='signal';hint(solo?'你是红方，等金星出现再抢！':'手机面对面放好，电脑按 A 和 L 抢星');$('#blue').textContent=solo?'电脑':'蓝方 · A';$('#blue').disabled=solo;tabs(extra,['两人同屏','挑战电脑'],+solo,j=>{if(+solo!==j){solo=!!j;reset()}})}
+ function reset(){clearTimeout(timer);scores=[0,0];controls('开始对决',start);update();state='ready';sign.textContent='VS';sign.className='signal';hint(solo?'你是红方，等金星出现再抢！':'手机面对面放好，电脑按 A 和 L 抢星');$('#blue').textContent=solo?'电脑':'蓝方 · A';$('#blue').disabled=solo;tabs(extra,['两人同屏','挑战电脑'],+solo,j=>{if(+solo!==j){solo=!!j;set('duelBot5',j);reset()}})}
  function start(){clearTimeout(timer);state='wait';sign.className='signal';sign.textContent='等';hint('等星星出现，别抢跑');action('',null);const flash=()=>{
    if(locked()||document.hidden){suspend();return}
    sign.textContent='★';state='lit';lit=performance.now();sign.className='signal shine';hint('快抢！');
@@ -1185,12 +1189,14 @@ function bloom(n){return n===1?'<svg viewBox="0 0 100 100" fill="#ff7555" stroke
 levels5('line',[
  ['双人花圃','3 × 3 · 先连成三朵花。电脑会抢中间，试着从角落开局。',3,3,0],
  ['四方小院','4 × 4 · 先连三朵，盯住两端都能延伸的位置。',4,3,1],
- ['阳光温室','5 × 5 · 先连四朵。两块石头不能落子。',5,4,2],
+ ['阳光温室','5 × 5 · 连成四朵。利用上下两块石头之间的空地，尝试斜线。',5,4,2],
  ['镜湖花园','6 × 6 · 先连四朵。试试同时制造两处威胁。',6,4,3],
  ['蔷薇迷宫','7 × 7 · 先连五朵，避开四角的石头。',7,5,4],
- ['繁花盛会','8 × 8 · 先连五朵。对手会主动争夺连续的空位。',8,5,5]
+ ['繁花盛会','8 × 8 · 连成五朵。先占交叉点，给自己留两条取胜路线。',8,5,5]
 ]);
 catalog.line[1]='红花先手，点击空位种花。横、竖、斜连起来就赢。可切换双人同屏，先落子的玩家每局轮换。';
+const bloomPar5=[9,9,11,11,17,23];
+const bloomRocks5=[[],[],[2,22],[],[0,6,42,48],[]];
 function plantLines5(n,count){
  const result=[];
  for(let x=0;x<n;x++)for(let y=0;y<n;y++)for(const [u,v] of [[1,0],[0,1],[1,1],[-1,1]]){
@@ -1202,7 +1208,7 @@ function plantLines5(n,count){
 }
 function flowerBot5(a,lines,n,skill){
  if(!skill)return flowerAI(a);
- let best=-Infinity,choices=[];
+ let best=-Infinity,choices=[],ranked=[];
  for(let i=0;i<a.length;i++){
   if(a[i])continue;
   let score=0,attack=0,block=0;
@@ -1221,24 +1227,29 @@ function flowerBot5(a,lines,n,skill){
   }
   if(skill>1)score+=(attack>1?100:0)+(block>1?84:0);
   score+=Math.random()*[0,15,6,5.2,2,1.3][skill];
-  if(score>best){best=score;choices=[i]}else if(score===best)choices.push(i)
+  ranked.push({i,score});if(score>best){best=score;choices=[i]}else if(score===best)choices.push(i)
  }
- return pick(Math.random,choices)
+ // Always finish a line or stop an immediate loss. Otherwise vary the strongest openings.
+ if(best>=1e6)return pick(Math.random,choices);
+ ranked.sort((x,y)=>y.score-x.score);
+ return pick(Math.random,ranked.slice(0,[1,1,4,1,3,2][skill])).i
 }
 game('line',({arena,extra,points,clock,hint,controls,finish,stage,level,locked})=>{
- let a,bs,player,done,busy,timer,mode=0,score=[0,0],starter=1;
+ let a,bs,player,done,busy,timer,mode=Number(get('flowerDuo5')==='1'),score=[0,0],starter=1;
  const [n,count,skill]=stage.data,lines=plantLines5(n,count);
  const show=()=>{points.textContent='红花 '+score[0]+' ∶ '+score[1]+' 蓝花';clock.textContent=mode?'双人同屏':'人机对战'};
  function put(i){
   if(done||a[i])return;
+  arena.querySelector('.lastBloom5')?.classList.remove('lastBloom5');bs[i].classList.add('lastBloom5');
   a[i]=player;bs[i].innerHTML=bloom(player);bs[i].setAttribute('aria-label',player===1?'红花':'蓝花');
   const path=lines.find(line=>line.every(j=>a[j]===player));
-  if(path||a.every(Boolean)){
+  const stillOpen=lines.some(row=>!row.some(j=>a[j]===-1)&&(!row.some(j=>a[j]===1)||!row.some(j=>a[j]===2)));
+  if(path||!stillOpen||a.every(Boolean)){
    done=true;if(path){score[player-1]++;path.forEach(j=>bs[j].classList.add('win'));show()}
    if(mode)starter=3-starter;
-   finish(path?(player===1?'红花胜！':'蓝花胜！'):'平局！再下一盘吧',0,!!path&&(!!mode||player===1),a.filter(v=>v>0).length<=count*2+3?3:2);return
+   finish(path?(player===1?'红花胜！':'蓝花胜！'):'平局！再下一盘吧',0,!!path&&(!!mode||player===1),a.filter(v=>v>0).length<=bloomPar5[level]?3:2);return
   }
-  player=3-player;hint(player===1?'轮到红花':mode?'轮到蓝花':'电脑正在想…');
+  player=3-player;hint(player===1?(mode?'轮到红花':'电脑下在第 '+(Math.floor(i/n)+1)+' 行第 '+(1+i%n)+' 列，轮到红花'):mode?'轮到蓝花':'电脑正在想…');
   if(player===2&&!mode){
    busy=true;const act=()=>{if(locked()){timer=setTimeout(act,220);return}busy=false;put(flowerBot5(a,lines,n,skill))};
    timer=setTimeout(act,340)
@@ -1247,9 +1258,9 @@ game('line',({arena,extra,points,clock,hint,controls,finish,stage,level,locked})
  function reset(){
   clearTimeout(timer);controls('',null,true);a=Array(n*n).fill(0);
   bs=cellGrid(arena,n,'line3',i=>{if(!busy)put(i)});
-  if(level===2||level===4)for(let i of (level===2?[6,18]:[8,12,36,40])){a[i]=-1;bs[i].textContent='◆';bs[i].disabled=true;bs[i].className='stone5'}
+  for(let i of bloomRocks5[level]){a[i]=-1;bs[i].textContent='◆';bs[i].disabled=true;bs[i].className='stone5'}
   player=mode?starter:1;done=busy=false;show();hint(mode?(player===1?'红花':'蓝花')+'先手，两人轮流点':'你是红花，先选一格');
-  tabs(extra,['和电脑玩','两个人玩'],mode,j=>{if(mode===j)return;mode=j;score=[0,0];starter=1;reset()})
+  tabs(extra,['和电脑玩','两个人玩'],mode,j=>{if(mode===j)return;mode=j;set('flowerDuo5',mode);score=[0,0];starter=1;reset()})
  }
  return {reset,dispose(){clearTimeout(timer)}}
 });
